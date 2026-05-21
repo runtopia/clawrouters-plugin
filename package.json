@@ -1,0 +1,35 @@
+{
+  "name": "@oneclaw/clawrouters",
+  "version": "0.3.0",
+  "description": "OpenClaw providers for ClawRouters: chat, image generation, and video generation.",
+  "type": "module",
+  "exports": "./index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/runtopia/clawrouters-plugin.git"
+  },
+  "files": [
+    "index.js",
+    "openclaw.plugin.json",
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "providers": [
+      "clawrouters",
+      "clawrouters-image",
+      "clawrouters-video"
+    ]
+  },
+  "scripts": {
+    "check": "node --check index.js",
+    "install:local": "node scripts/install-local.mjs",
+    "test:provider-list": "openclaw plugins list --json"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

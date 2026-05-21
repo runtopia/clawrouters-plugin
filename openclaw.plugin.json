@@ -1,0 +1,51 @@
+{
+  "id": "clawrouters",
+  "name": "ClawRouters Providers",
+  "description": "ClawRouters auto-routed providers for chat, image generation, and video generation.",
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "imageGenerationProviders": [
+      "clawrouters-image"
+    ],
+    "videoGenerationProviders": [
+      "clawrouters-video"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "providerConfigId": {
+        "type": "string",
+        "description": "models.providers entry to reuse for baseUrl/apiKey. Default: clawrouters."
+      },
+      "baseUrl": {
+        "type": "string",
+        "description": "Override ClawRouters base URL. Default reads models.providers.<providerConfigId>.baseUrl or https://www.clawrouters.com/api/v1."
+      },
+      "apiKey": {
+        "type": "string",
+        "description": "Optional explicit API key. Prefer CLAWROUTERS_API_KEY or models.providers.clawrouters.apiKey SecretRef instead."
+      },
+      "defaultModel": {
+        "type": "string",
+        "description": "Default router model. Default: auto."
+      },
+      "timeoutMs": {
+        "type": "number",
+        "description": "Total generation timeout. Default: 1800000 for video; 600000 for image."
+      },
+      "pollIntervalMs": {
+        "type": "number",
+        "description": "Video status polling interval. Default: 2500."
+      },
+      "maxPollAttempts": {
+        "type": "number",
+        "description": "Maximum video polling attempts. Default: 1200."
+      }
+    }
+  }
+}
