@@ -361,6 +361,7 @@ function buildVideoProvider() {
         ...resolveVideoSize(req) ? { size: resolveVideoSize(req) } : {},
         ...typeof req.audio === "boolean" ? { audio: req.audio } : {},
         ...typeof req.watermark === "boolean" ? { watermark: req.watermark } : {},
+        ...cleanString(req.outputFormat) ? { format: cleanString(req.outputFormat) } : { format: "mp4" }, // Prefer mp4 for compatibility
         ...req.providerOptions && typeof req.providerOptions === "object" ? req.providerOptions : {}
       };
       let submit;

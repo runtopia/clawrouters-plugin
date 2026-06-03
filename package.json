@@ -1,6 +1,6 @@
 {
   "name": "@oneclaw/clawrouters",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "OpenClaw providers for ClawRouters: chat, image generation, and video generation.",
   "type": "module",
   "exports": "./index.js",
