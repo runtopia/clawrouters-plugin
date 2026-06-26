@@ -10,8 +10,8 @@ const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000;
 const DEFAULT_POLL_INTERVAL_MS = 2500;
 const DEFAULT_MAX_POLL_ATTEMPTS = 1200;
 const VIDEO_SUBMIT_PATHS = ["/videos/generations", "/videos"];
-const SUPPORTED_SECONDS = [4, 8, 12];
-const VIDEO_SUPPORTED_SIZES = ["720x1280", "1280x720", "1024x1792", "1792x1024"];
+const SUPPORTED_SECONDS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const VIDEO_SUPPORTED_SIZES = ["720x1280", "1280x720", "1024x1792", "1792x1024", "1024x1024", "1104x832", "832x1104", "1648x1248", "1248x1648"];
 const IMAGE_SUPPORTED_SIZES = ["1024x1024", "1024x1536", "1536x1024", "1024x1792", "1792x1024", "2048x2048", "2048x1152", "3840x2160", "2160x3840"];
 
 function cleanString(value) {
@@ -81,7 +81,7 @@ function resolveMaxPollAttempts(cfg) {
 
 function resolveDurationSeconds(durationSeconds) {
   if (typeof durationSeconds !== "number" || !Number.isFinite(durationSeconds)) return undefined;
-  const rounded = Math.max(SUPPORTED_SECONDS[0], Math.round(durationSeconds));
+  const rounded = Math.max(SUPPORTED_SECONDS[0], Math.min(SUPPORTED_SECONDS.at(-1), Math.round(durationSeconds)));
   return String(SUPPORTED_SECONDS.reduce((best, current) => Math.abs(current - rounded) < Math.abs(best - rounded) ? current : best));
 }
 
@@ -91,11 +91,23 @@ function resolveVideoSize(req) {
   switch (cleanString(req.aspectRatio)) {
     case "9:16": return "720x1280";
     case "16:9": return "1280x720";
+    case "1:1": return "1024x1024";
+    case "4:3": return "1104x832";
+    case "3:4": return "832x1104";
     case "4:7": return "1024x1792";
     case "7:4": return "1792x1024";
     default: break;
   }
   if (req.resolution === "1080P") return "1792x1024";
+  return undefined;
+}
+
+function resolveVideoResolution(req) {
+  const resolution = cleanString(req.resolution);
+  if (!resolution) return undefined;
+  const normalized = resolution.toLowerCase();
+  if (normalized === "720p") return "720p";
+  if (normalized === "1080p") return "1080p";
   return undefined;
 }
 
@@ -211,11 +223,20 @@ function extractVideoId(payload) {
 function extractVideoUrl(payload) {
   return cleanString(payload?.url)
     || cleanString(payload?.video_url)
+    || cleanString(payload?.result_url)
+    || cleanString(payload?.resultUrl)
     || cleanString(payload?.output?.url)
     || cleanString(payload?.output?.video_url)
+    || cleanString(payload?.output?.result_url)
+    || cleanString(payload?.output?.resultUrl)
     || cleanString(payload?.data?.url)
     || cleanString(payload?.data?.video_url)
-    || cleanString(payload?.data?.[0]?.url);
+    || cleanString(payload?.data?.result_url)
+    || cleanString(payload?.data?.resultUrl)
+    || cleanString(payload?.data?.[0]?.url)
+    || cleanString(payload?.data?.[0]?.video_url)
+    || cleanString(payload?.data?.[0]?.result_url)
+    || cleanString(payload?.data?.[0]?.resultUrl);
 }
 
 function statusOf(payload) {
@@ -251,7 +272,10 @@ async function pollUntilComplete({ baseUrl, videoId, headers, timeoutMs, pollInt
 async function downloadVideo({ baseUrl, videoId, payload, headers, timeoutMs }) {
   const directUrl = extractVideoUrl(payload);
   const url = directUrl || `${baseUrl}/videos/${encodeURIComponent(videoId)}/content?variant=video`;
-  const asset = await fetchBuffer(url, { method: "GET", headers: directUrl ? { Accept: "video/*,application/octet-stream,*/*" } : headers }, timeoutMs, "ClawRouters video download");
+  const downloadHeaders = directUrl
+    ? { Accept: "video/*,application/octet-stream,*/*" }
+    : { Authorization: headers.Authorization, Accept: "video/*,application/octet-stream,*/*" };
+  const asset = await fetchBuffer(url, { method: "GET", headers: downloadHeaders }, timeoutMs, "ClawRouters video download");
   const mimeType = asset.mimeType || "video/mp4";
   return {
     ...asset,
@@ -331,12 +355,12 @@ function buildVideoProvider() {
     capabilities: {
       generate: {
         maxVideos: 1,
-        maxDurationSeconds: 12,
+        maxDurationSeconds: 15,
         supportedDurationSeconds: SUPPORTED_SECONDS,
         supportsSize: true,
         sizes: VIDEO_SUPPORTED_SIZES,
         supportsAspectRatio: true,
-        aspectRatios: ["9:16", "16:9", "4:7", "7:4"],
+        aspectRatios: ["9:16", "16:9", "1:1", "4:3", "3:4", "4:7", "7:4"],
         supportsResolution: true,
         resolutions: ["720P", "1080P"],
         supportsAudio: true,
@@ -359,7 +383,9 @@ function buildVideoProvider() {
         model,
         ...resolveDurationSeconds(req.durationSeconds) ? { seconds: resolveDurationSeconds(req.durationSeconds) } : {},
         ...resolveVideoSize(req) ? { size: resolveVideoSize(req) } : {},
+        ...resolveVideoResolution(req) ? { resolution: resolveVideoResolution(req) } : {},
         ...typeof req.audio === "boolean" ? { audio: req.audio } : {},
+        ...typeof req.audio === "boolean" ? { sound: req.audio } : {},
         ...typeof req.watermark === "boolean" ? { watermark: req.watermark } : {},
         ...req.providerOptions && typeof req.providerOptions === "object" ? req.providerOptions : {}
       };
