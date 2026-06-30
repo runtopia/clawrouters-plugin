@@ -43,10 +43,18 @@ ClawRouters 在服务端自动选择后端模型，OneClaw 只需使用 `auto` �
 }
 ```
 
-若插件配置中省略 `baseUrl`，默认使用 `https://www.clawrouters.com/api/v1`。通过环境变量设置 API Key：
+`baseUrl` 的解析优先级：
+
+1. `plugins.entries.clawrouters.config.baseUrl`
+2. `models.providers.<providerConfigId>.baseUrl`（默认 `models.providers.clawrouters.baseUrl`）
+3. `CLAWROUTERS_API_BASE_URL` 或 `CLAWROUTERS_BASE_URL`
+4. `https://www.clawrouters.com/api/v1`
+
+如果环境变量传入的是 origin，例如 `https://staging.example`，插件会自动补 `/api/v1`。通过环境变量设置 API Key：
 
 ```bash
 export CLAWROUTERS_API_KEY="***"
+export CLAWROUTERS_API_BASE_URL="https://www.clawrouters.com/api/v1"
 ```
 
 ## 验证

@@ -18,6 +18,13 @@ function cleanString(value) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
+function resolveEnvBaseUrl(env = process.env) {
+  const raw = cleanString(env.CLAWROUTERS_API_BASE_URL) || cleanString(env.CLAWROUTERS_BASE_URL);
+  if (!raw) return undefined;
+  const clean = raw.replace(/\/+$/u, "");
+  return clean.endsWith("/api/v1") ? clean : `${clean}/api/v1`;
+}
+
 function pluginEntry(cfg, id) {
   return cfg?.plugins?.entries?.[id] ?? {};
 }
@@ -37,7 +44,7 @@ function resolveProviderConfigId(cfg, pluginId) {
 function resolveBaseUrl(cfg, pluginId) {
   const pcfg = pluginConfig(cfg, pluginId);
   const source = providerConfig(cfg, resolveProviderConfigId(cfg, pluginId));
-  return (cleanString(pcfg.baseUrl) || cleanString(source.baseUrl) || DEFAULT_BASE_URL).replace(/\/+$/u, "");
+  return (cleanString(pcfg.baseUrl) || cleanString(source.baseUrl) || resolveEnvBaseUrl() || DEFAULT_BASE_URL).replace(/\/+$/u, "");
 }
 
 function resolveApiKey(cfg, pluginId) {

@@ -1,6 +1,6 @@
 {
   "name": "@oneclaw/clawrouters",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "OpenClaw providers for ClawRouters: chat, image generation, and video generation.",
   "type": "module",
   "exports": "./index.js",
@@ -25,7 +25,7 @@
     ]
   },
   "scripts": {
-    "check": "node --check index.js && node scripts/check-video-contract.mjs",
+    "check": "node --check index.js && node scripts/check-video-contract.mjs && node scripts/check-base-url-contract.mjs",
     "install:local": "node scripts/install-local.mjs",
     "test:provider-list": "openclaw plugins list --json"
   },

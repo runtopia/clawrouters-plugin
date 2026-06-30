@@ -24,7 +24,7 @@
       },
       "baseUrl": {
         "type": "string",
-        "description": "Override ClawRouters base URL. Default reads models.providers.<providerConfigId>.baseUrl or https://www.clawrouters.com/api/v1."
+        "description": "Override ClawRouters base URL. Default reads models.providers.<providerConfigId>.baseUrl, CLAWROUTERS_API_BASE_URL / CLAWROUTERS_BASE_URL, or https://www.clawrouters.com/api/v1."
       },
       "apiKey": {
         "type": "string",

@@ -43,10 +43,18 @@ Only one `apiKey` is needed. The plugin reads it from `models.providers.clawrout
 }
 ```
 
-`baseUrl` defaults to `https://www.clawrouters.com/api/v1` if omitted in the plugin config. Set the key in the environment:
+`baseUrl` resolution order is:
+
+1. `plugins.entries.clawrouters.config.baseUrl`
+2. `models.providers.<providerConfigId>.baseUrl` (defaults to `models.providers.clawrouters.baseUrl`)
+3. `CLAWROUTERS_API_BASE_URL` or `CLAWROUTERS_BASE_URL`
+4. `https://www.clawrouters.com/api/v1`
+
+If an env value is an origin such as `https://staging.example`, the plugin appends `/api/v1`. Set the key in the environment:
 
 ```bash
 export CLAWROUTERS_API_KEY="***"
+export CLAWROUTERS_API_BASE_URL="https://www.clawrouters.com/api/v1"
 ```
 
 ## Verify
